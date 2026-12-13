@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz - Klasa 7 🎮</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0b1220; color:#e8eefc; margin:0; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 24px; }
+    .card { background:#121b33; border:1px solid #233057; border-radius:16px; padding:18px; }
+    h1 { margin-top:0; }
+    .hud { display:flex; gap:12px; flex-wrap:wrap; margin:10px 0 18px; }
+    .pill { background:#1a2750; padding:10px 14px; border-radius:999px; border:1px solid #274074; }
+    .q { font-size:18px; margin:14px 0 10px; }
+    .choices { display:grid; grid-template-columns: 1fr; gap:8px; }
+    button {
+      background:#4f7cff; color:white; border:none; padding:12px 14px;
+      border-radius:12px; cursor:pointer; font-weight:700;
+      margin-top:12px;
+    }
+    button:hover { background:#3d6dff; }
+    .choice {
+      background:#0f1730; border:1px solid #22335f; border-radius:12px;
+      padding:10px 12px; cursor:pointer;
+    }
+    .choice input { margin-right:10px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .small { opacity:0.85; font-size:14px; }
+    .feedback { margin-top:12px; padding:12px; border-radius:12px; display:none; }
+    .correct { background:#0f3d2a; border:1px solid #1e7a4d; }
+    .wrong { background:#3d0f1b; border:1px solid #7a1e3a; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Quiz Game - Klasa 7 🎮✨</h1>
+      <div class="hud">
+        <div class="pill">🧮 Pikët: <b id="score">0</b></div>
+        <div class="pill">📄 Pyetja: <b id="index">1</b>/<span id="total">0</span></div>
+        <div class="pill">⏱️ Koha: <b id="timer">—</b></div>
+      </div>
+
+      <div id="questionArea">
+        <div class="q" id="question"></div>
+        <div class="choices" id="choices"></div>
+        <div class="row">
+          <button id="submitBtn">✅ Kontrollo</button>
+          <button id="nextBtn" class="hidden">➡️ Tjetër pyetje</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+        <p class="small">📌 Zgjidh një përgjigje dhe kliko “Kontrollo”.</p>
+      </div>
+
+      <div id="resultArea" class="hidden">
+        <h2>🏁 Përfundoi!</h2>
+        <p><b id="finalScore"></b></p>
+        <p class="small">Shënim: mund ta ripërsëritësh duke refresh faqen.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const quiz = [
+    {
+      q: "1) Cili është rezultati i 15% të 200?",
+      choices: ["30", "20", "40", "25"],
+      answer: 0
+    },
+    {
+      q: "2) Sa është 3^3 (3 në kub)?",
+      choices: ["6", "9", "27", "81"],
+      answer: 2
+    },
+    {
+      q: "3) Drejtkëndësh me brinjë 6 cm dhe 7 cm. Sa është perimetri?",
+      choices: ["24 cm", "26 cm", "13 cm", "21 cm"],
+      answer: 1
+    },
+    {
+      q: "4) Çfarë është një thyesë? (zgjidh përgjigjen më të saktë)",
+      choices: ["Një numër i plotë", "A/B ku A është numëruesi dhe B është emëruesi", "Një figurë gjeometrike", "Një njësi matjeje"],
+      answer: 1
+    },
+    {
+      q: "5) Çfarë bën fotosinteza? (si quhet procesi dhe çfarë prodhon)",
+      choices: ["Konsumon oksigjen dhe prodhon CO₂", "Prodhohet energji nga dielli dhe krijohen lëndë ushqyese (glukozë) + lëshohet oksigjen", "Vetëm rritet trupi", "Ndryshon vetëm temperatura"],
+      answer: 1
+    },
+    {
+      q: "6) Cila është njësia e matjes për forcën?",
+      choices: ["Vat (W)", "Njuton (N)", "Joule (J)", "Pascal (Pa)"],
+      answer: 1
+    },
+    {
+      q: "7) Ku e gjen trupi energjinë kryesore nga ushqimi?",
+      choices: ["Në stomak vetëm", "Në qeliza gjatë procesit të frymëmarrjes qelizore", "Në mushkëri vetëm", "Në kocka"],
+      answer: 1
+    },
+    {
+      q: "8) Sa është afërsisht temperatura e vlimit të ujit në °C?",
+      choices: ["50°C", "90°C", "100°C", "120°C"],
+      answer: 2
+    },
+    {
+      q: "9) Cili është ndryshimi mes emrit dhe mbiemrit?",
+      choices: ["Emri tregon një cilësi, mbiemri një objekt", "Emri tregon një objekt/person, mbiemri përshkruan emrin", "Janë njësoj", "Mbiemri nuk përdoret në fjali"],
+      answer: 1
+    },
+    {
+      q: "10) Ndrysho fjalinë “Unë lexoj libra.” në vetën e tretë.",
+      choices: ["Ai/ajo lexon libra.", "Unë lexova libra.", "Ne lexojmë libra.", "Ti lexon libra."],
+      answer: 0
+    },
+    {
+      q: "11) Çfarë është një fjali pyetëse? (zgjidh)",
+      choices: ["Një fjali që jep urdhër", "Një fjali që kërkon informacion", "Një fjali pa kuptim", "Një fjali që tregon ndjenjë"],
+      answer: 1
+    },
+    {
+      q: "12) Gjej 1 sinonim të fjalës “i bukur”.",
+      choices: ["i shpejtë", "i këndshëm", "i lodhur", "i rëndë"],
+      answer: 1
+    },
+    {
+      q: "13) Kush ishte Skënderbeu dhe pse është i rëndësishëm?",
+      choices: ["Një mbret romak i vonë", "Hero kombëtar shqiptar që luftoi kundër pushtuesve osmanë", "Një shkencëtar anglez", "Një poet modern amerikan"],
+      answer: 1
+    },
+    {
+      q: "14) Cila është kryeqyteti i Shqipërisë?",
+      choices: ["Durrës", "Vlorë", "Tiranë", "Shkodër"],
+      answer: 2
+    },
+    {
+      q: "15) Çfarë është një planet? (përgjigje e shkurtër)",
+      choices: ["Një yll që prodhon dritë vetë", "Një trup qiellor që rrotullohet rreth një ylli dhe ka formë pothuaj sferike", "Një satelit i vogël gjithmonë", "Një kometë akulli"],
+      answer: 1
+    },
+    {
+      q: "16) Sa ditë ka një javë?",
+      choices: ["5", "6", "7", "8"],
+      answer: 2
+    },
+    {
+      q: "17) Pse duken yjet “të ndritshëm” natën?",
+      choices: ["Sepse lëshojnë dritë vetë", "Sepse janë afër tokës", "Sepse reflektojnë dritën e Hënës vetëm", "Sepse janë të mëdhenj si dielli në madhësi"],
+      answer: 0
+    },
+    {
+      q: "18) Çfarë ndodh kur një akull shkrihet? (fizik apo kimik?)",
+      choices: ["Ndryshim kimik", "Ndryshim fizik: nga i ngurtë bëhet i lëngët", "Nuk ndryshon asgjë", "Krijohet gaz i ri menjëherë"],
+      answer: 1
+    },
+    {
+      q: "19) Si e gjen mesataren e dy numrave A dhe B?",
+      choices: ["A - B", "(A + B) / 2", "(A * B) / 2", "(A + B) * 2"],
+      answer: 1
+    },
+    {
+      q: "20) Formo një fjali me lidhëzën “sepse”. (zgjidh më të përafërtën)",
+      choices: ["U ula sepse isha i lodhur.", "Sepse u ula.", "Nëse sepse bie shi.", "Sepse libra lexoj."],
+      answer: 0
+    }
+  ];
+
+  const questionEl = document.getElementById("question");
+  const choicesEl = document.getElementById("choices");
+  const scoreEl = document.getElementById("score");
+  const indexEl = document.getElementById("index");
+  const totalEl = document.getElementById("total");
+  const timerEl = document.getElementById("timer");
+  const feedbackEl = document.getElementById("feedback");
+  const submitBtn = document.getElementById("submitBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const resultArea = document.getElementById("resultArea");
+  const finalScoreEl = document.getElementById("finalScore");
+
+  totalEl.textContent = quiz.length;
+
+  let score = 0;
+  let i = 0;
+  let selected = null;
+  let answered = false;
+
+  // Timer per question
+  let timeLeft = 25;
+  let timer = null;
+
+  function startTimer() {
+    timeLeft = 25;
+    timerEl.textContent = `${timeLeft}s`;
+    timer = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = `${timeLeft}s`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        if (!answered) {
+          // treat as wrong
+          feedbackEl.className = "feedback wrong";
+          feedbackEl.style.display = "block";
+          feedbackEl.textContent = "⏱️ Koha mbaroi! Nuk u përgjigjët.";
+          answered = true;
+          submitBtn.disabled = true;
+          nextBtn.classList.remove("hidden");
+        }
+      }
+    }, 1000);
+  }
+
+  function renderQuestion() {
+    const item = quiz[i];
+    selected = null;
+    answered = false;
+    submitBtn.disabled = false;
+    nextBtn.classList.add("hidden");
+    feedbackEl.style.display = "none";
+
+    questionEl.textContent = item.q;
+    choicesEl.innerHTML = "";
+
+    item.choices.forEach((c, idx) => {
+      const label = document.createElement("label");
+      label.className = "choice";
+      label.innerHTML = `
+        <input type="radio" name="choice" value="${idx}">
+        <span>${c}</span>
+      `;
+      label.addEventListener("click", () => {
+        selected = idx;
+      });
+      choicesEl.appendChild(label);
+    });
+
+    indexEl.textContent = (i + 1);
+    startTimer();
+  }
+
+  function checkAnswer() {
+    if (answered) return;
+    if (selected === null) {
+      feedbackEl.className = "feedback wrong";
+      feedbackEl.style.display = "block";
+      feedbackEl.textContent = "❗ Zgjidh një përgjigje!";
+      return;
+    }
+
+    clearInterval(timer);
+    const item = quiz[i];
+    answered = true;
+
+    if (selected === item.answer) {
+      score++;
+      scoreEl.textContent = score;
+      feedbackEl.className = "feedback correct";
+      feedbackEl.style.display = "block";
+      feedbackEl.textContent = "✅ Saktë!";
+    } else {
+      feedbackEl.className = "feedback wrong";
+      feedbackEl.style.display = "block";
+      feedbackEl.textContent = `❌ Gabim! Përgjigjja e saktë: “${item.choices[item.answer]}”.`;
+    }
+
+    submitBtn.disabled = true;
+    nextBtn.classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    i++;
+    if (i >= quiz.length) {
+      document.getElementById("questionArea").classList.add("hidden");
+      resultArea.classList.remove("hidden");
+      finalScoreEl.textContent = `Rezultati yt: ${score} / ${quiz.length}`;
+      return;
+    }
+    renderQuestion();
+  }
+
+  submitBtn.addEventListener("click", checkAnswer);
+  nextBtn.addEventListener("click", nextQuestion);
+
+  renderQuestion();
+</script>
+</body>
+</html>
